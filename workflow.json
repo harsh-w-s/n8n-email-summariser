@@ -1,0 +1,132 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d60bcb4a-8588-4fad-a147-6cb8d0470278",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5nQItQRkMFWmJ7KS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview",
+          "cachedResultName": "Gemini 3 Flash Preview",
+          "cachedResultUrl": ""
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Summarise this email in 2 lines and say if it needs a reply: {{ $json.snippet }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "32707170-6571-4ba7-b854-4dd09d21a534",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hdpc08gHKyW2INHl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CD3HLMB4G",
+          "mode": "list",
+          "cachedResultName": "all-harsh"
+        },
+        "text": "={{ $json.content.parts[0].text }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        576,
+        0
+      ],
+      "id": "d0e3c1f7-44e7-415b-bf1d-51a006acc20b",
+      "name": "Send a message",
+      "webhookId": "4930d7f8-c460-490a-8eb3-d33dd045566a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "N767vG321k26q0Og",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3d90dc39-93dc-4b58-bd57-e5118baf783b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0db7b077d251094fff36f4afbb14e7fbfea67d00e7ad5f4de54865d8e9540a42"
+  },
+  "nodeGroups": [],
+  "id": "KM7w3ka4I0sT0GbH",
+  "tags": []
+}
